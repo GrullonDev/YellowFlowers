@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:yellow_flowers/core/user_gender.dart';
 import 'package:yellow_flowers/features/flowers/models/personalization.dart';
 
-/// Estado de ánimo que la usuaria registra cada día.
+/// Estado de ánimo que una persona puede registrar cada día.
 ///
 /// Se guarda por su `index` en SharedPreferences (`mood_checkin_yyyy-MM-dd`),
 /// así que los valores nuevos siempre se agregan al final: cambiar el orden
@@ -47,7 +46,7 @@ class MoodInfo {
   final Color color;
   final String responseEmoji;
 
-  /// Respuestas posibles; `{name}` se reemplaza por el nombre de la usuaria.
+  /// Respuestas posibles; `{name}` se reemplaza por el nombre elegido por la persona.
   final List<String> messages;
 
   /// Gestos sugeridos, en orden de prioridad. Vacío para los días buenos.
@@ -73,11 +72,22 @@ extension DailyMoodX on DailyMood {
       }.contains(this);
 
   /// Respuesta del día: cambia según la fecha para no repetir siempre la misma.
-  String messageFor(String name, {DateTime? now}) {
+  String messageFor(String? name, {DateTime? now}) {
     final d = now ?? DateTime.now();
     final list = info.messages;
     final text = list[(d.year * 400 + d.month * 31 + d.day) % list.length];
-    return text.replaceAll('{name}', name);
+    final preferredName = name?.trim();
+    if (preferredName == null || preferredName.isEmpty) {
+      return text.replaceAll(', {name}', '');
+    }
+    return text.replaceAll('{name}', preferredName);
+  }
+
+  /// Prioriza el gesto elegido sin ocultar los demás.
+  List<ComfortAction> comfortWith(ComfortAction? preferred) {
+    final actions = info.comfort;
+    if (preferred == null || !actions.contains(preferred)) return actions;
+    return [preferred, ...actions.where((action) => action != preferred)];
   }
 
   /// Ánimo de [DailyInspiration] que mejor acompaña a este estado.
@@ -116,8 +126,8 @@ const _info = <DailyMood, MoodInfo>{
   ),
   DailyMood.calm: MoodInfo(
     emoji: '🌿',
-    label: 'Tranquila',
-    subtitle: 'Estoy en paz y relajada',
+    label: 'En calma',
+    subtitle: 'Siento paz y tranquilidad',
     color: Color(0xFF43A047),
     responseEmoji: '🍃',
     messages: [
@@ -128,17 +138,17 @@ const _info = <DailyMood, MoodInfo>{
   DailyMood.strong: MoodInfo(
     emoji: '💪',
     label: 'Fuerte',
-    subtitle: 'Me siento valiente y decidida',
+    subtitle: 'Tengo valor para dar el siguiente paso',
     color: Color(0xFFF57C00),
     responseEmoji: '🔥',
     messages: [
-      '¡Así se siente, {name}! Esa fuerza interior es lo que te hace imparable. Hoy nada te detiene.',
+      '¡Así se siente, {name}! Esa fuerza interior es lo que te hace imparable. Tú eliges cómo usar esa energía.',
       'Mírate, {name}: todo lo que superaste te trajo hasta aquí. Hoy ve por lo que quieres.',
     ],
   ),
   DailyMood.reflective: MoodInfo(
     emoji: '🌙',
-    label: 'Reflexiva',
+    label: 'Con ganas de pensar',
     subtitle: 'Necesito un momento conmigo',
     color: Color(0xFF7E57C2),
     responseEmoji: '✨',
@@ -149,7 +159,7 @@ const _info = <DailyMood, MoodInfo>{
   ),
   DailyMood.loving: MoodInfo(
     emoji: '💖',
-    label: 'Enamorada',
+    label: 'Con amor',
     subtitle: 'El amor llena mi día',
     color: Color(0xFFE91E8C),
     responseEmoji: '🌹',
@@ -166,50 +176,50 @@ const _info = <DailyMood, MoodInfo>{
     responseEmoji: '🫂',
     messages: [
       'Está bien no estar bien, {name}. No tienes que sonreír hoy: aquí puedes ser tú, tal como estás.',
-      'Las flores también necesitan lluvia para crecer, {name}. Esto que sientes va a pasar, y no estás sola.',
+      'No tienes que hacer que este momento se sienta bien, {name}. Si te nace, puedes buscar un poco de compañía.',
       'Te mando un abrazo enorme, {name}. Sé suave contigo hoy, como lo serías con alguien que quieres.',
     ],
     comfort: [
       ComfortAction.breathe,
       ComfortAction.music,
-      ComfortAction.mandala
+      ComfortAction.mandala,
     ],
   ),
   DailyMood.angry: MoodInfo(
     emoji: '😤',
-    label: 'Enojada',
+    label: 'Con enojo',
     subtitle: 'Algo me molestó o me frustró',
     color: Color(0xFFEF5350),
     responseEmoji: '🌋',
     messages: [
       'Tu enojo es válido, {name}. Algo te importó, y eso dice mucho de ti. Vamos a soltarlo poco a poco.',
-      'Respira, {name}. No tienes que resolverlo todo ahora: primero vuelve a ti.',
+      'No tienes que resolverlo todo ahora, {name}. Si quieres, puedes hacer una pausa.',
     ],
     comfort: [
       ComfortAction.breathe,
       ComfortAction.mandala,
-      ComfortAction.music
+      ComfortAction.music,
     ],
   ),
   DailyMood.anxious: MoodInfo(
     emoji: '😰',
-    label: 'Ansiosa',
+    label: 'Con ansiedad',
     subtitle: 'Mi mente no para de pensar',
     color: Color(0xFF4DB6AC),
     responseEmoji: '🌊',
     messages: [
-      'Aquí estás a salvo, {name}. Vamos a bajar el ritmo juntas: un respiro a la vez.',
+      'Es comprensible que cueste bajar el ritmo, {name}. Si te apetece, prueba una pausa breve.',
       'No tienes que tener todas las respuestas hoy, {name}. Solo este momento, y ya lo estás haciendo bien.',
     ],
     comfort: [
       ComfortAction.breathe,
       ComfortAction.mandala,
-      ComfortAction.music
+      ComfortAction.music,
     ],
   ),
   DailyMood.tired: MoodInfo(
     emoji: '😴',
-    label: 'Cansada',
+    label: 'Sin energía',
     subtitle: 'Necesito descansar',
     color: Color(0xFF90A4AE),
     responseEmoji: '☁️',
@@ -220,28 +230,28 @@ const _info = <DailyMood, MoodInfo>{
     comfort: [
       ComfortAction.music,
       ComfortAction.breathe,
-      ComfortAction.mandala
+      ComfortAction.mandala,
     ],
   ),
   DailyMood.lonely: MoodInfo(
     emoji: '🥺',
-    label: 'Sola',
-    subtitle: 'Extraño sentirme acompañada',
+    label: 'Con soledad',
+    subtitle: 'Me hace falta compañía',
     color: Color(0xFF9575CD),
     responseEmoji: '💌',
     messages: [
       'Aquí estoy contigo, {name}. Eres importante, aunque hoy no lo sientas así.',
-      'Sentirse sola duele, {name}. ¿Y si le escribes a alguien que quieres? Seguro le alegras el día.',
+      'La soledad puede doler, {name}. Si te apetece, podrías escribirle a alguien de confianza.',
     ],
     comfort: [
       ComfortAction.music,
       ComfortAction.mandala,
-      ComfortAction.breathe
+      ComfortAction.breathe,
     ],
   ),
   DailyMood.overwhelmed: MoodInfo(
     emoji: '😵‍💫',
-    label: 'Abrumada',
+    label: 'Con demasiadas cosas',
     subtitle: 'Tengo demasiado encima',
     color: Color(0xFFFF8A65),
     responseEmoji: '🪷',
@@ -252,7 +262,7 @@ const _info = <DailyMood, MoodInfo>{
     comfort: [
       ComfortAction.breathe,
       ComfortAction.mandala,
-      ComfortAction.music
+      ComfortAction.music,
     ],
   ),
   DailyMood.sensitive: MoodInfo(
@@ -268,12 +278,12 @@ const _info = <DailyMood, MoodInfo>{
     comfort: [
       ComfortAction.music,
       ComfortAction.breathe,
-      ComfortAction.mandala
+      ComfortAction.mandala,
     ],
   ),
   DailyMood.grateful: MoodInfo(
     emoji: '🙏',
-    label: 'Agradecida',
+    label: 'Con gratitud',
     subtitle: 'Valoro lo que tengo hoy',
     color: Color(0xFF26A69A),
     responseEmoji: '🌼',
@@ -284,7 +294,7 @@ const _info = <DailyMood, MoodInfo>{
   ),
   DailyMood.empowered: MoodInfo(
     emoji: '👑',
-    label: 'Empoderada',
+    label: 'Con determinación',
     subtitle: 'Soy capaz de todo lo que me proponga',
     color: Color(0xFFAB47BC),
     responseEmoji: '👑',
@@ -295,18 +305,18 @@ const _info = <DailyMood, MoodInfo>{
   ),
   DailyMood.hopeful: MoodInfo(
     emoji: '🌅',
-    label: 'Esperanzada',
+    label: 'Con esperanza',
     subtitle: 'Confío en que viene algo bueno',
     color: Color(0xFFFF8A65),
     responseEmoji: '🌅',
     messages: [
       'La esperanza es tu superpoder, {name}. Cada amanecer trae nuevas posibilidades.',
-      'Algo hermoso viene en camino, {name}. Tu jardín crece contigo.',
+      'Qué bueno sentir esperanza, {name}. Puedes guardar este momento para volver a él.',
     ],
   ),
   DailyMood.confident: MoodInfo(
     emoji: '✨',
-    label: 'Segura',
+    label: 'Con confianza',
     subtitle: 'Confío en mí y en mi camino',
     color: Color(0xFFFFCA28),
     responseEmoji: '💫',
@@ -316,27 +326,3 @@ const _info = <DailyMood, MoodInfo>{
     ],
   ),
 };
-
-List<DailyMood> moodsForGender(UserGender gender) {
-  switch (gender) {
-    case UserGender.female:
-    case UserGender.unspecified:
-      return DailyMood.values;
-    case UserGender.male:
-      return [
-        DailyMood.happy,
-        DailyMood.calm,
-        DailyMood.strong,
-        DailyMood.reflective,
-        DailyMood.loving,
-        DailyMood.sad,
-        DailyMood.angry,
-        DailyMood.anxious,
-        DailyMood.tired,
-        DailyMood.overwhelmed,
-        DailyMood.grateful,
-        DailyMood.hopeful,
-        DailyMood.confident,
-      ];
-  }
-}

@@ -10,6 +10,7 @@ import 'package:yellow_flowers/core/notification_service.dart';
 import 'package:yellow_flowers/core/personalization_service.dart';
 import 'package:yellow_flowers/core/tts/tts_service.dart';
 import 'package:yellow_flowers/data/music_service/firebase_music_service.dart';
+import 'package:yellow_flowers/features/garden/data/comfort_preferences.dart';
 import 'package:yellow_flowers/features/garden/data/garden_service.dart';
 import 'package:yellow_flowers/features/mandala/data/mandala_store.dart';
 import 'package:yellow_flowers/features/music/bloc/music_bloc.dart';
@@ -33,6 +34,7 @@ Future<void> initDependencies() async {
 
   final prefs = await SharedPreferences.getInstance();
   sl.registerSingleton<SharedPreferences>(prefs);
+  sl.registerSingleton<ComfortPreferences>(ComfortPreferences(prefs));
   sl.registerSingleton<PersonalizationService>(PersonalizationService(prefs));
   sl.registerSingleton<GardenService>(GardenService(prefs));
   sl.registerSingleton<MandalaStore>(MandalaStore(prefs));

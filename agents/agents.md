@@ -43,18 +43,18 @@ non-intrusive by design.
 
 | Concern | Value |
 |---|---|
-| Flutter | **3.47.1**, pinned via FVM (`.fvmrc`) — always use `fvm flutter ...`, never bare `flutter` |
+| Flutter | **3.50.0**, pinned via FVM (`.fvmrc`) — always use `fvm flutter ...`, never bare `flutter` |
 | Dart SDK | `^3.5.1` |
 | State / DI | `provider` 6.x (`ChangeNotifier`) + `get_it` 8.x service locator (`lib/di/injector.dart`) |
 | Backend | Firebase — `firebase_core`, `cloud_firestore` (read-only, collection `songs`), `firebase_messaging` (FCM push), `firebase_crashlytics`, `firebase_analytics` |
 | Audio | `just_audio` + `just_audio_background`, remote URLs only |
 | Design | `google_fonts`, `flutter_lints` 4.x (`analysis_options.yaml`) |
-| Android | AGP 8.13.2, Gradle 9.3.1, Kotlin 2.4.0, `compileSdk`/`targetSdk` 37, `minSdk` 29, Java 21, NDK 28.2.13676358 |
+| Android | AGP 9.1.1, Gradle 9.3.1, Kotlin 2.4.10, `compileSdk`/`targetSdk` 37, `minSdk` 29, Java 21, NDK 28.2.13676358 |
 | iOS | Xcode project `ios/Runner`, bundle id `com.grullondev.amarillas`, URL scheme `amarillas` |
 
 Build commands: `fvm flutter run -d <device>`, `fvm flutter build apk --debug`, `fvm flutter build appbundle --release`.
-Android release CI (`.github/workflows/android-release.yml`) fires on `v*.*.*` tags and publishes to Firebase App
-Distribution. Bump `version:` in `pubspec.yaml` before tagging.
+Android release CI (`.github/workflows/android-release.yml`) is manual and uploads to Firebase App
+Distribution. Store publishing runs separately; see `docs/RELEASE.md`.
 
 #### Release signing (Android)
 

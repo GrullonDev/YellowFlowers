@@ -1,14 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:yellow_flowers/core/personalization_service.dart';
-import 'package:yellow_flowers/core/user_gender.dart';
 import 'package:yellow_flowers/di/injector.dart';
 import 'package:yellow_flowers/core/responsive.dart';
+import 'package:yellow_flowers/features/garden/data/comfort_preferences.dart';
 import 'package:yellow_flowers/features/garden/models/daily_mood.dart';
 import 'package:yellow_flowers/features/garden/widgets/breathing_sheet.dart';
+import 'package:yellow_flowers/features/garden/widgets/comfort_preference_picker.dart';
 import 'package:yellow_flowers/features/garden/widgets/share_helper.dart';
 import 'package:yellow_flowers/features/mandala/pages/mandala_gallery_page.dart';
 import 'package:yellow_flowers/features/music/pages/music_page.dart';
@@ -28,11 +29,15 @@ class MoodCheckinPage extends StatefulWidget {
 class _MoodCheckinPageState extends State<MoodCheckinPage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 800))
-    ..forward();
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..forward();
 
   DailyMood? _selected;
   bool _saved = false;
+  late final ComfortPreferences _comfortPreferences;
+  ComfortAction? _preferredComfort;
+  bool _savingComfort = false;
 
   String get _todayKey {
     final n = DateTime.now();
@@ -42,6 +47,8 @@ class _MoodCheckinPageState extends State<MoodCheckinPage>
   @override
   void initState() {
     super.initState();
+    _comfortPreferences = sl<ComfortPreferences>();
+    _preferredComfort = _comfortPreferences.preferred;
     _loadSaved();
   }
 
@@ -54,7 +61,28 @@ class _MoodCheckinPageState extends State<MoodCheckinPage>
     }
   }
 
-  void _shareMood(DailyMood mood, String name) {
+  Future<void> _setPreferredComfort(ComfortAction? action) async {
+    if (_savingComfort) return;
+    setState(() => _savingComfort = true);
+    var saved = false;
+    try {
+      saved = await _comfortPreferences.setPreferred(action);
+    } catch (_) {
+      // La preferencia anterior sigue visible si falla la escritura local.
+    }
+    if (!mounted) return;
+    setState(() {
+      _savingComfort = false;
+      if (saved) _preferredComfort = action;
+    });
+    if (!saved) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('No se pudo guardar la preferencia.')),
+      );
+    }
+  }
+
+  void _shareMood(DailyMood mood, String? name) {
     final meta = mood.info;
     final message = mood.messageFor(name);
     captureAndShare(
@@ -89,9 +117,9 @@ class _MoodCheckinPageState extends State<MoodCheckinPage>
   @override
   Widget build(BuildContext context) {
     final personalization = sl<PersonalizationService>();
-    final name = personalization.getUserName() ?? personalization.defaultGreetingName;
-    final gender = personalization.getUserGender();
-    final availableMoods = moodsForGender(gender);
+    final savedName = personalization.getUserName()?.trim();
+    final name = savedName == null || savedName.isEmpty ? null : savedName;
+    const availableMoods = DailyMood.values;
     final hPad = context.wp(20).clamp(14.0, 28.0);
 
     return Stack(
@@ -102,24 +130,35 @@ class _MoodCheckinPageState extends State<MoodCheckinPage>
             opacity: CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
-                  hPad, context.hp(16), hPad, context.bottomNavClearance),
+                hPad,
+                context.hp(16),
+                hPad,
+                context.bottomNavClearance,
+              ),
               physics: const BouncingScrollPhysics(),
               child: Column(
                 children: [
-                  Text('¿Cómo te sientes hoy?',
-                      style: GoogleFonts.playfairDisplay(
-                        fontSize: context.sp(28).clamp(22, 34),
-                        fontWeight: FontWeight.w700,
-                        color: _warmWhite,
-                        shadows: [
-                          Shadow(color: _gold.withAlpha(120), blurRadius: 24)
-                        ],
-                      )),
+                  Text(
+                    '¿Cómo te sientes hoy?',
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: context.sp(28).clamp(22, 34),
+                      fontWeight: FontWeight.w700,
+                      color: _warmWhite,
+                      shadows: [
+                        Shadow(color: _gold.withAlpha(120), blurRadius: 24),
+                      ],
+                    ),
+                  ),
                   SizedBox(height: context.hp(6)),
-                  Text('Hola $name, aquí todo lo que sientes es válido',
-                      style: GoogleFonts.plusJakartaSans(
-                          fontSize: context.sp(13).clamp(11, 15),
-                          color: _warmWhite.withAlpha(170))),
+                  Text(
+                    name == null
+                        ? 'Aquí hay espacio para lo que sientes'
+                        : 'Hola, $name. Aquí hay espacio para lo que sientes',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: context.sp(13).clamp(11, 15),
+                      color: _warmWhite.withAlpha(170),
+                    ),
+                  ),
                   SizedBox(height: context.hp(16)),
                   _MoodGroup(
                     title: 'Hoy me siento bien',
@@ -150,32 +189,46 @@ class _MoodCheckinPageState extends State<MoodCheckinPage>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: _gold.withAlpha(30),
-                                  border:
-                                      Border.all(color: _gold.withAlpha(60)),
+                                  border: Border.all(
+                                    color: _gold.withAlpha(60),
+                                  ),
                                 ),
-                                child: Icon(Icons.share_rounded,
-                                    color: _gold,
-                                    size: context.dp(16).clamp(14.0, 20.0)),
+                                child: Icon(
+                                  Icons.share_rounded,
+                                  color: _gold,
+                                  size: context.dp(16).clamp(14.0, 20.0),
+                                ),
                               ),
                             ),
                           ),
-                          Text(_selected!.info.responseEmoji,
-                              style: TextStyle(
-                                  fontSize: context.sp(36).clamp(28, 44))),
+                          Text(
+                            _selected!.info.responseEmoji,
+                            style: TextStyle(
+                              fontSize: context.sp(36).clamp(28, 44),
+                            ),
+                          ),
                           SizedBox(height: context.hp(12)),
-                          Text(_selected!.messageFor(name),
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.playfairDisplay(
-                                  fontSize: context.sp(17).clamp(14, 20),
-                                  fontStyle: FontStyle.italic,
-                                  height: 1.5,
-                                  color: _warmWhite)),
+                          Text(
+                            _selected!.messageFor(name),
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.playfairDisplay(
+                              fontSize: context.sp(17).clamp(14, 20),
+                              fontStyle: FontStyle.italic,
+                              height: 1.5,
+                              color: _warmWhite,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     if (_selected!.info.needsComfort) ...[
                       SizedBox(height: context.hp(12)),
-                      _ComfortCard(mood: _selected!),
+                      _ComfortCard(
+                        mood: _selected!,
+                        preferred: _preferredComfort,
+                        onPreferenceChanged:
+                            _savingComfort ? null : _setPreferredComfort,
+                      ),
                     ],
                     SizedBox(height: context.hp(12)),
                     _MoodHistory(),
@@ -311,8 +364,14 @@ class _MoodTile extends StatelessWidget {
 
 /// Gestos para los días difíciles: respirar, escuchar música o colorear.
 class _ComfortCard extends StatelessWidget {
-  const _ComfortCard({required this.mood});
+  const _ComfortCard({
+    required this.mood,
+    required this.preferred,
+    required this.onPreferenceChanged,
+  });
   final DailyMood mood;
+  final ComfortAction? preferred;
+  final ValueChanged<ComfortAction?>? onPreferenceChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -324,23 +383,32 @@ class _ComfortCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('UN PEQUEÑO GESTO PARA TI',
-              style: GoogleFonts.plusJakartaSans(
-                  fontSize: context.sp(10).clamp(8, 12),
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                  color: _gold)),
+          Text(
+            'UN PEQUEÑO GESTO PARA TI',
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: context.sp(10).clamp(8, 12),
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2,
+              color: _gold,
+            ),
+          ),
           SizedBox(height: context.hp(10)),
-          for (final action in mood.info.comfort)
+          for (final action in mood.comfortWith(preferred))
             _ComfortButton(action: action, color: color),
+          ComfortPreferencePicker(
+            actions: mood.info.comfort,
+            preferred: preferred,
+            onChanged: onPreferenceChanged,
+          ),
           SizedBox(height: context.hp(6)),
           Text(
             'Si este sentimiento no se va o se vuelve muy pesado, hablar con '
             'alguien de confianza o con un profesional también es quererte.',
             style: GoogleFonts.plusJakartaSans(
-                fontSize: context.sp(11).clamp(9, 13),
-                height: 1.4,
-                color: _warmWhite.withAlpha(130)),
+              fontSize: context.sp(11).clamp(9, 13),
+              height: 1.4,
+              color: _warmWhite.withAlpha(130),
+            ),
           ),
         ],
       ),
