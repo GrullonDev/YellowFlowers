@@ -42,6 +42,18 @@ Usa **o** GitHub Actions **o** Xcode Cloud. Si activas los dos, cada versión se
 
 ---
 
+## Validación antes de publicar
+
+[PR Validation](../.github/workflows/pr-validation.yml) usa la versión de
+Flutter fijada en `.fvmrc` y el lockfile para probar Android debug y compilar
+iOS para simulador sin firma. No sube archivos ni necesita credenciales de
+tienda. Un build para simulador no sustituye una prueba en iPhone real.
+
+Al promover a `main`, cualquier cambio en `pubspec.yaml` activa Store Release,
+incluso si solo cambia una dependencia. Confirma antes el número de versión/build
+y los destinos en App Store Connect y Play Console. Xcode Cloud escucha la rama
+configurada en su propio workflow.
+
 ## 0. iOS con Xcode Cloud (deploy automático con cada push)
 
 Es el mismo esquema de PersonalFinance. Xcode Cloud compila y sube a TestFlight

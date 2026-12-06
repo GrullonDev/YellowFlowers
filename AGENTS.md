@@ -10,7 +10,7 @@ Amarillas permite crear y compartir dedicatorias florales, guardar momentos y cu
 
 Provider/ChangeNotifier, GetIt, SharedPreferences, just_audio, Firebase Core/Firestore/FCM/Analytics/Crashlytics.
 
-Requisito Dart declarado: `^3.5.1` en `pubspec.yaml`; los rangos de dependencias no prueban la versión resuelta. SDK mediante FVM: `3.47.1` según `.fvmrc`.
+Requisito Dart declarado: `^3.5.1` en `pubspec.yaml`; los rangos de dependencias no prueban la versión resuelta. Flutter mediante FVM: `3.50.0` según `.fvmrc`.
 
 Proyectos de plataforma presentes: android, ios, web. Esto no garantiza que todos los plugins funcionen en cada plataforma.
 
@@ -55,7 +55,7 @@ La configuración Firebase no autoriza acceso por sí sola. No tratar un identif
 
 ## Pruebas y validación
 
-Validar onboarding → personalización → exportar/compartir, plantado diario sin duplicados, recuperación del jardín, reproducción/pausa y denegación de permisos. `test/widget_test.dart` es la plantilla del contador de Flutter y no corresponde a la app; `test/daily_mood_test.dart` y `test/mandala_test.dart` sí prueban código real.
+Validar onboarding → personalización → exportar/compartir, plantado diario sin duplicados, recuperación del jardín, reproducción/pausa y denegación de permisos. `test/widget_test.dart` prueba el selector de acompañamiento; `test/daily_mood_test.dart` y `test/mandala_test.dart` cubren ánimo y mandalas.
 
 Ejecutar análisis y pruebas relevantes según el cambio; compilar solo plataformas afectadas. Un cambio exclusivamente documental requiere revisar rutas, comandos, alcance y diff, sin pruebas artificiales que repliquen el texto. No afirmar que una prueba pasó si no se ejecutó.
 
@@ -80,4 +80,4 @@ La tarea cumple el comportamiento solicitado, contempla errores/estados relevant
 
 ## Limitaciones y aspectos por confirmar
 
-El workflow manual `android-release.yml` usa Flutter 3.35.2 y Java 17, distintos de `.fvmrc`/Store Release. La presencia de FirestoreSyncService no demuestra sincronización autenticada completa. Web tiene scaffold, pero las integraciones móviles requieren comprobación.
+Tanto el workflow Android manual como Store Release leen Flutter de `.fvmrc` y usan JDK 21 para Android. La presencia de FirestoreSyncService no demuestra sincronización autenticada completa. Web tiene scaffold, pero las integraciones móviles requieren comprobación.

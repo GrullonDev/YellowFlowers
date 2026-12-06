@@ -1,13 +1,38 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:yellow_flowers/core/design_system.dart';
+
+// Google Fonts aún devuelve el TextTheme de flutter/material.dart.
+// Aplica las fuentes a cada TextStyle para conservar el TextTheme de material_ui.
+TextTheme _withJakarta(TextTheme base) {
+  TextStyle? apply(TextStyle? style) =>
+      style == null ? null : GoogleFonts.plusJakartaSans(textStyle: style);
+
+  return base.copyWith(
+    displayLarge: apply(base.displayLarge),
+    displayMedium: apply(base.displayMedium),
+    displaySmall: apply(base.displaySmall),
+    headlineLarge: apply(base.headlineLarge),
+    headlineMedium: apply(base.headlineMedium),
+    headlineSmall: apply(base.headlineSmall),
+    titleLarge: apply(base.titleLarge),
+    titleMedium: apply(base.titleMedium),
+    titleSmall: apply(base.titleSmall),
+    bodyLarge: apply(base.bodyLarge),
+    bodyMedium: apply(base.bodyMedium),
+    bodySmall: apply(base.bodySmall),
+    labelLarge: apply(base.labelLarge),
+    labelMedium: apply(base.labelMedium),
+    labelSmall: apply(base.labelSmall),
+  );
+}
 
 ThemeData buildLightTheme({Color seedColor = PremiumDesign.radiantGold}) {
   final base = ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
     colorSchemeSeed: seedColor,
-    textTheme: GoogleFonts.plusJakartaSansTextTheme().copyWith(
+    textTheme: _withJakarta(ThemeData.light().textTheme).copyWith(
       displayLarge: PremiumDesign.serifHeading,
       displayMedium: PremiumDesign.serifSubHeading,
       bodyLarge: PremiumDesign.sansBody,
@@ -93,8 +118,7 @@ ThemeData buildDarkTheme({Color seedColor = PremiumDesign.radiantGold}) {
     useMaterial3: true,
     brightness: Brightness.dark,
     colorSchemeSeed: seedColor,
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(ThemeData.dark().textTheme)
-        .copyWith(
+    textTheme: _withJakarta(ThemeData.dark().textTheme).copyWith(
       displayLarge: PremiumDesign.serifHeading.copyWith(color: Colors.white),
       displayMedium:
           PremiumDesign.serifSubHeading.copyWith(color: Colors.white),

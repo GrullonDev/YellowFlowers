@@ -191,11 +191,6 @@ android {
         coreLibraryDesugaringEnabled = true
     }
 
-    kotlinOptions {
-        // Align Kotlin JVM target to Java 21
-        jvmTarget = "21"
-    }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.grullondev.amarillas"
@@ -232,6 +227,12 @@ android {
             println("Resolved versionCode: ${dynamicVersionCode}")
             println("Resolved versionName: ${flutter.versionName}+${dynamicVersionCode}")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
 }
 

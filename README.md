@@ -6,7 +6,7 @@
   <h3>Una experiencia diseñada para conectar, emocionar y florecer.</h3>
 
 [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-E74C3C?style=for-the-badge&logo=android)](#)
-[![Flutter](https://img.shields.io/badge/Flutter-3.24+-02569B?style=for-the-badge&logo=flutter)](#)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50.0-02569B?style=for-the-badge&logo=flutter)](#)
 [![License](https://img.shields.io/badge/License-MIT-F1C40F?style=for-the-badge)](#)
 
 </div>
@@ -51,7 +51,7 @@ Arquitectura robusta diseñada para la evolución constante:
 
 | Tecnología        | Propósito                                            |
 | :---------------- | :--------------------------------------------------- |
-| **Flutter 3.24+** | SDK Multiplataforma                                  |
+| **Flutter 3.50.0** | SDK Multiplataforma                                  |
 | **Provider**      | Gestión de Estado Reactiva                           |
 | **GetIt**         | Inyección de Dependencias (Service Locator)          |
 | **Just Audio**    | Motor de Experiencia Sonora                          |
@@ -82,8 +82,9 @@ lib/
 
 ### Requisitos Previos
 
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) instalado.
-- [CocoadPods](https://cocoapods.org/) para el desarrollo en iOS.
+- [FVM](https://fvm.app/) para usar Flutter 3.50.0, fijado en `.fvmrc`.
+- Android: JDK 21 y Android SDK 37.
+- [CocoaPods](https://cocoapods.org/) para el desarrollo en iOS.
 
 ### Configuración del Entorno
 
@@ -92,17 +93,19 @@ lib/
 git clone https://github.com/GrullonDev/YellowFlowers.git
 cd YellowFlowers
 
-# 2. Instalar dependencias
-flutter pub get
+# 2. Instalar el SDK fijado y resolver las dependencias
+fvm install
+fvm flutter pub get --enforce-lockfile
 
 # 3. Preparar iOS (Solo macOS)
+fvm flutter config --no-enable-swift-package-manager
 cd ios && pod install && cd ..
 ```
 
 ### Ejecutar Desarrollo
 
 ```bash
-flutter run
+fvm flutter run
 ```
 
 ---

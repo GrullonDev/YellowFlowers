@@ -8,6 +8,7 @@ environment:
   sdk: ^3.5.1
 
 dependencies:
+  material_ui: ^1.11.1
   cupertino_icons: ^1.0.8
   firebase_core: ^3.5.0
   firebase_messaging: ^15.1.6
