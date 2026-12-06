@@ -22,6 +22,28 @@ void main() {
     }
   });
 
+  test('a preferred action moves first without hiding the other actions', () {
+    for (final mood in DailyMood.values) {
+      expect(mood.comfortWith(null), mood.info.comfort);
+      for (final action in ComfortAction.values) {
+        final presented = mood.comfortWith(action);
+        expect(presented, unorderedEquals(mood.info.comfort));
+        if (presented.contains(action)) expect(presented.first, action);
+      }
+    }
+  });
+
+  test('every check-in message also works without a name', () {
+    for (final mood in DailyMood.values) {
+      for (var day = 1; day <= 7; day++) {
+        final now = DateTime(2026, 12, day);
+        final anonymous = mood.messageFor(null, now: now);
+        expect(anonymous, isNot(contains('{name}')), reason: mood.name);
+        expect(mood.messageFor(' ', now: now), anonymous);
+      }
+    }
+  });
+
   test('fromIndex ignores unknown values', () {
     expect(DailyMoodX.fromIndex(null), isNull);
     expect(DailyMoodX.fromIndex(-1), isNull);

@@ -14,9 +14,6 @@ class AnalyticsService {
 
   Future<void> logGardenVisit() => logEvent('garden_visit');
 
-  Future<void> logMoodCheckin(String mood) =>
-      logEvent('mood_checkin', {'mood': mood});
-
   Future<void> logFlowerPlanted() => logEvent('flower_planted');
 
   Future<void> logStreakDay(int day) => logEvent('streak_day', {'day': day});

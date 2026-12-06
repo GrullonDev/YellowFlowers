@@ -31,6 +31,10 @@
 
 ---
 
+## Acompañamiento y privacidad
+
+Amarillas ofrece actividades y mensajes de bienestar cotidiano; no diagnostica ni sustituye la atención profesional. El check-in y las preferencias de acompañamiento del jardín se guardan en el dispositivo. Consulta el [alcance y los criterios de salida](docs/ACOMPANAMIENTO.md).
+
 ## 🎨 Filosofía de Diseño
 
 El proyecto sigue principios de **Diseño Emocional** y **Micro-interacciones**:
