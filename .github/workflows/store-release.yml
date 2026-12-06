@@ -144,6 +144,16 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
 
+      - name: Set up Android SDK command-line tools
+        if: steps.secrets.outputs.ready == 'true'
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          command -v sdkmanager
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "ndk;28.2.13676358"
+
       - name: Write signing key and Play credentials
         if: steps.secrets.outputs.ready == 'true'
         env:

@@ -11,6 +11,10 @@ La app se publica con [fastlane](https://fastlane.tools) en:
 La **versión** (`MAJOR.MINOR.PATCH`) se toma de `pubspec.yaml`. Súbela antes con
 `scripts/bump_version.sh patch|minor|major`.
 
+Al cambiar la versión en `main`, **Tag app version** crea un tag con el valor
+exacto de `pubspec.yaml` (por ejemplo, `1.2.0+176`) en ese mismo commit.
+El tag identifica el código fuente, no confirma que las tiendas hayan recibido el build.
+
 El **número de build** se calcula solo: es el mayor entre el de `pubspec.yaml` y
 el último build que hay en la tienda más uno. Así nunca se repite.
 

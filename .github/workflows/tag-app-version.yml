@@ -1,0 +1,45 @@
+name: Tag app version
+
+on:
+  push:
+    branches: [main]
+    paths: [pubspec.yaml]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag the exact main commit when the app version changes
+        env:
+          PREVIOUS_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          previous=$(git show "${PREVIOUS_SHA}:pubspec.yaml" | awk '$1 == "version:" {print $2}')
+          version=$(awk '$1 == "version:" {print $2}' pubspec.yaml)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]; then
+            echo "::error::Expected MAJOR.MINOR.PATCH+BUILD in pubspec.yaml"
+            exit 1
+          fi
+          if [[ "$previous" == "$version" ]]; then
+            echo "Version unchanged: $version"
+            exit 0
+          fi
+          ref="refs/tags/$version"
+          existing=$(git ls-remote origin "$ref" "$ref^{}" | tail -n 1 | cut -f 1)
+          if [[ -n "$existing" ]]; then
+            if [[ "$existing" != "$GITHUB_SHA" ]]; then
+              echo "::error::Tag $version already points to another commit"
+              exit 1
+            fi
+            echo "Tag $version already points to $GITHUB_SHA"
+            exit 0
+          fi
+          git push origin "$GITHUB_SHA:$ref"
