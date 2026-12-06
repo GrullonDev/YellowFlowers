@@ -1,5 +1,5 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tarjeta con efecto glassmorphism: desenfoque del fondo, borde de luz
 /// y un brillo blanco en la parte superior.

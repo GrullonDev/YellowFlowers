@@ -37,28 +37,4 @@ class FirestoreSyncService {
       return null;
     }
   }
-
-  Future<void> backupMoodHistory({
-    required String userId,
-    required List<Map<String, dynamic>> entries,
-  }) async {
-    try {
-      final batch = _db.batch();
-      final col = _userCollection(userId);
-      for (final entry in entries) {
-        final docId =
-            entry['date'] as String? ?? DateTime.now().toIso8601String();
-        batch.set(
-            col.doc('mood_$docId'),
-            {
-              ...entry,
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true));
-      }
-      await batch.commit();
-    } catch (e) {
-      debugPrint('[Sync] Mood backup failed: $e');
-    }
-  }
 }

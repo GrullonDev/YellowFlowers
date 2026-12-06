@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fondo nocturno luminoso: degradado profundo, orbes dorados que flotan
 /// y un horizonte cálido que "respira".
