@@ -81,3 +81,7 @@ La tarea cumple el comportamiento solicitado, contempla errores/estados relevant
 ## Limitaciones y aspectos por confirmar
 
 Tanto el workflow Android manual como Store Release leen Flutter de `.fvmrc` y usan JDK 21 para Android. La presencia de FirestoreSyncService no demuestra sincronización autenticada completa. Web tiene scaffold, pero las integraciones móviles requieren comprobación.
+
+## Flujo multiagente (Claude + Codex)
+
+Leer también `agents/workflow.md`: roles, worktrees aislados por agente, tarjetas de tarea con criterios de aceptación, revisión QA independiente antes de cada commit publicado y PR, y registro de traspasos en `docs/agent-handoff.md`. Complementa este archivo; no lo reemplaza.
