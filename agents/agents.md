@@ -357,6 +357,8 @@ feature/* # short-lived branches cut from develop
 - Never commit directly to `main` or `develop`.
 - Branch names: `feature/…`, `fix/…`, `refactor/…`, `chore/…` (e.g. `feature/garden-streaks`). Keep the
   existing `New-Improvements`-style long-lived branch only as an explicit exception agreed with the maintainer.
+- AI agents use `claude/…` and `codex/…` instead (same rules: cut from `develop`, PR to `develop`) — exception
+  agreed with the maintainer on 2026-12-09; see `agents/workflow.md`.
 - Rebase or merge from an up-to-date `develop` before requesting review; resolve conflicts in the smallest
   possible commits.
 
